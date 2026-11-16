@@ -44,9 +44,6 @@ jupyter lab
 
 Pobierz CSV zgodnie z [instrukcją danych](data/README.md), otwórz notebook i uruchamiaj komórki od góry. Notebook zawiera kod startowy; nie ma jeszcze wyników pełnej analizy.
 
-## Współpraca
-Każdy pracuje w swoim notebooku. Przed pracą pobieramy zmiany (`git pull`), zapisujemy małe, opisane commity i wysyłamy je przez `git push`. Nie edytujemy równocześnie tego samego notebooka. Przy większych zmianach używamy osobnych gałęzi i pull requestów.
-
 ## Wspólne ustalenia przed modelowaniem
 - Te same wiersze treningowe/testowe i ten sam `random_state` dla obu modeli.
 - Wykluczenie wycieku informacji, w szczególności `reservation_status` i `reservation_status_date`.
