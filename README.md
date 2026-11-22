@@ -39,7 +39,7 @@ python scripts/analyze_data.py --input data/hotel_bookings.csv --output reports
 python scripts/clean_data.py --input data/hotel_bookings.csv --output data/processed/hotel_bookings_clean.csv
 ~~~
 
-Skrypt pobierania uruchom przed analizą: `python scripts/download_data.py`. EDA zapisuje tabele CSV, krótki raport z obliczonymi wynikami oraz trzy wykresy PNG do reports/. Czyszczenie zapisuje zbiór modelowy do data/processed/ i audyt decyzji do pliku JSON obok.
+Skrypt pobierania uruchom przed analizą: `python scripts/download_data.py`. EDA zapisuje tabele CSV, krótki raport z obliczonymi wynikami oraz trzy wykresy PNG do reports/. Wstępne wyniki z wczytanego zbioru są w reports/eda_wnioski.md. Czyszczenie zapisuje zbiór modelowy do data/processed/ i audyt decyzji do pliku JSON obok.
 
 ## Decyzje dotyczące danych
 
