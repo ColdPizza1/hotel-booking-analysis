@@ -21,7 +21,7 @@ python -m pip install -r requirements.txt
 
 W Windows PowerShell aktywuj środowisko poleceniem .venv/Scripts/Activate.ps1.
 
-Pobierz CSV z Kaggle i umieść oryginalny plik jako data/hotel_bookings.csv. Szczegóły są w data/README.md.
+Pobierz zbiór poleceniem `python scripts/download_data.py`. Skrypt używa KaggleHub i zapisuje oryginalny CSV jako `data/hotel_bookings.csv`. Szczegóły są w [data/README.md](data/README.md).
 
 ## Uruchomienie
 
@@ -39,7 +39,7 @@ python scripts/analyze_data.py --input data/hotel_bookings.csv --output reports
 python scripts/clean_data.py --input data/hotel_bookings.csv --output data/processed/hotel_bookings_clean.csv
 ~~~
 
-EDA zapisuje tabele CSV, krótki raport z obliczonymi wynikami oraz trzy wykresy PNG do reports/. Czyszczenie zapisuje zbiór modelowy do data/processed/ i audyt decyzji do pliku JSON obok.
+Skrypt pobierania uruchom przed analizą: `python scripts/download_data.py`. EDA zapisuje tabele CSV, krótki raport z obliczonymi wynikami oraz trzy wykresy PNG do reports/. Czyszczenie zapisuje zbiór modelowy do data/processed/ i audyt decyzji do pliku JSON obok.
 
 ## Decyzje dotyczące danych
 
