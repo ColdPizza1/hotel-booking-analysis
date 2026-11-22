@@ -1,52 +1,51 @@
 # Analiza anulowania rezerwacji hotelowych
-Projekt z przedmiotu Metody analizy i eksploracji danych.
 
-## Cel
-Analiza cech związanych z anulowaniem rezerwacji oraz porównanie dwóch modeli klasyfikacji binarnej. Zmienna docelowa: `is_canceled` (0 — brak anulowania, 1 — anulowanie).
+Projekt z przedmiotu Metody analizy i eksploracji danych. Celem jest analiza czynników związanych z anulowaniem rezerwacji (is_canceled) oraz późniejsze porównanie dwóch modeli klasyfikacji.
 
-## Zakres pracy
-- **Miłosz Kucza:** analiza wstępna, braki i statystyki, analiza zależności, wykresy i opis wyników.
-- **Pozostała część zespołu — przydział do ustalenia:** przygotowanie danych do modeli, dwa modele klasyfikacyjne, ocena i porównanie.
-- Każda osoba opisuje swoją część sprawozdania. Końcowe wnioski i skład dokumentu ustalamy wspólnie.
+## Zakres
 
-## Struktura
-- `data/` — instrukcja pobrania danych; CSV przechowujemy lokalnie.
-- `notebooks/01_analiza_danych.ipynb` — notebook startowy analizy Miłosza.
-- `notebooks/` — tu powstaną osobne notebooki przygotowania danych i modeli.
-- `reports/` — sprawozdanie i opis wyników.
-- `reports/figures/` — wykresy do sprawozdania.
-- `requirements.txt` — biblioteki projektu.
+- Miłosz Kucza: wstępna analiza danych, przygotowanie zbioru, podstawowa EDA, wykresy i opis wyników.
+- Pozostali członkowie zespołu: modele uczenia maszynowego i ich porównanie.
+- Zbiór: Hotel Booking Demand, źródło wskazane w specyfikacji projektu: https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand
+- Zbiór danych nie jest przechowywany w repozytorium.
 
-## Uruchomienie lokalne
-Potrzebny jest Python 3.11 lub 3.12 oraz Git.
+## Wymagania i instalacja
 
-```bash
-git clone https://github.com/ColdPizza1/hotel-booking-analysis.git
-cd hotel-booking-analysis
-python -m venv .venv
-```
+Projekt przygotowano dla Python 3.12. W katalogu repozytorium:
 
-Aktywacja w Windows PowerShell:
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-Aktywacja w macOS/Linux:
-```bash
+~~~bash
+python3.12 -m venv .venv
 source .venv/bin/activate
-```
-
-Następnie:
-```bash
 python -m pip install -r requirements.txt
-jupyter lab
-```
+~~~
 
-Pobierz CSV zgodnie z [instrukcją danych](data/README.md), otwórz notebook i uruchamiaj komórki od góry. Notebook zawiera kod startowy; nie ma jeszcze wyników pełnej analizy.
+W Windows PowerShell aktywuj środowisko poleceniem .venv/Scripts/Activate.ps1.
 
-## Wspólne ustalenia przed modelowaniem
-- Te same wiersze treningowe/testowe i ten sam `random_state` dla obu modeli.
-- Wykluczenie wycieku informacji, w szczególności `reservation_status` i `reservation_status_date`.
-- Imputacja, kodowanie i skalowanie dopasowane tylko na treningu.
-- Porównanie Accuracy, Precision, Recall, F1-score i macierzy pomyłek.
-- Uzasadnienie decyzji o duplikatach i nietypowych rekordach; bez automatycznego usuwania.
+Pobierz CSV z Kaggle i umieść oryginalny plik jako data/hotel_bookings.csv. Szczegóły są w data/README.md.
+
+## Uruchomienie
+
+Z katalogu głównego repozytorium:
+
+~~~bash
+python scripts/analyze_data.py
+python scripts/clean_data.py
+~~~
+
+Opcjonalne ścieżki wejściowe i wyjściowe:
+
+~~~bash
+python scripts/analyze_data.py --input data/hotel_bookings.csv --output reports
+python scripts/clean_data.py --input data/hotel_bookings.csv --output data/processed/hotel_bookings_clean.csv
+~~~
+
+EDA zapisuje tabele CSV, krótki raport z obliczonymi wynikami oraz trzy wykresy PNG do reports/. Czyszczenie zapisuje zbiór modelowy do data/processed/ i audyt decyzji do pliku JSON obok.
+
+## Decyzje dotyczące danych
+
+- Nie usuwamy wierszy ani dokładnych duplikatów automatycznie. Bez identyfikatora rezerwacji nie można rozstrzygnąć, czy identyczne rekordy oznaczają błąd.
+- Braki i wykryte anomalie są raportowane. Nieznane wartości pozostają brakami; imputację dla modeli należy dopasować wyłącznie na danych treningowych.
+- Zbiór modelowy nie zawiera reservation_status ani reservation_status_date, ponieważ te kolumny ujawniają wynik rezerwacji.
+- Zależności z EDA są opisowe i same w sobie nie dowodzą przyczynowości.
+
+Istniejący notebook notebooks/01_analiza_danych.ipynb pozostaje zachowany jako notebook startowy; skrypty powyżej stanowią powtarzalny przepływ analizy i przygotowania danych.
