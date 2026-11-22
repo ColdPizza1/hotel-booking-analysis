@@ -5,7 +5,7 @@ Zależności mają charakter opisowy i nie dowodzą przyczynowości.
 
 ## Dane i jakość
 
-- Wiersze: **119 390**; kolumny: **36**.
+- Wiersze: **119 390**; kolumny źródłowe: **32**.
 - Anulowania: **37.04%** (44 224 z 119 390).
 - Identyczne wiersze: **31 994**; w EDA nie są automatycznie usuwane.
 - Braków nie imputowano w analizie opisowej; w przygotowaniu modeli imputacja jest dopasowywana na train.

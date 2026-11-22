@@ -68,6 +68,7 @@ def main():
     TABLES.mkdir(parents=True, exist_ok=True)
 
     df = pd.read_csv(DATA)
+    source_column_count = df.shape[1]
     required = {"is_canceled", "hotel", "lead_time", "adr", "arrival_date_month",
                 "stays_in_weekend_nights", "stays_in_week_nights"}
     missing_cols = sorted(required - set(df.columns))
@@ -165,7 +166,7 @@ def main():
         "Raport jest tworzony przez `notebooks/02_analiza_zaleznosci.py` z lokalnego CSV.",
         "Zależności mają charakter opisowy i nie dowodzą przyczynowości.", "",
         "## Dane i jakość", "",
-        f"- Wiersze: **{len(df):,}**; kolumny: **{df.shape[1]}**.".replace(",", " "),
+        f"- Wiersze: **{len(df):,}**; kolumny źródłowe: **{source_column_count}**.".replace(",", " "),
         f"- Anulowania: **{cancel_rate:.2f}%** ({int(df['is_canceled'].sum()):,} z {len(df):,}).".replace(",", " "),
         f"- Identyczne wiersze: **{duplicate_count:,}**; w EDA nie są automatycznie usuwane.".replace(",", " "),
         "- Braków nie imputowano w analizie opisowej; w przygotowaniu modeli imputacja jest dopasowywana na train.", "",
