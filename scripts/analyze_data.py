@@ -41,8 +41,9 @@ def save_figures(frame: pd.DataFrame, output_dir: Path) -> dict[str, pd.DataFram
     fig.savefig(output_dir / "01_status_rezerwacji.png", dpi=180)
     plt.close(fig)
 
-    hotel = frame.groupby("hotel", observed=True)["is_canceled"].agg(["mean", "count"])
-    hotel = hotel.rename(columns={"mean": "odsetek_anulowan", "count": "liczba_rezerwacji"})
+    hotel = frame.groupby("hotel", observed=True)["is_canceled"].agg(
+        odsetek_anulowan="mean", liczba_rezerwacji="size", anulowane="sum"
+    )
     hotel["odsetek_anulowan"] *= 100
     order = [name for name in ["City Hotel", "Resort Hotel"] if name in hotel.index]
     fig, ax = plt.subplots(figsize=(7, 5))
@@ -59,7 +60,8 @@ def save_figures(frame: pd.DataFrame, output_dir: Path) -> dict[str, pd.DataFram
     lead = frame[["lead_time", "is_canceled"]].copy()
     lead["przedzial_lead_time"] = pd.cut(lead["lead_time"], bins=LEAD_TIME_BINS, labels=LEAD_TIME_LABELS, include_lowest=True)
     lead_summary = (lead.groupby("przedzial_lead_time", observed=False)
-                    .agg(liczba_rezerwacji=("is_canceled", "size"), odsetek_anulowan=("is_canceled", "mean")))
+                    .agg(liczba_rezerwacji=("is_canceled", "size"), anulowane=("is_canceled", "sum"),
+                         odsetek_anulowan=("is_canceled", "mean")))
     lead_summary["odsetek_anulowan"] *= 100
     fig, ax = plt.subplots(figsize=(9, 5))
     x = np.arange(len(lead_summary))
@@ -80,7 +82,10 @@ def analyze(frame: pd.DataFrame, report_dir: Path) -> None:
     print(f"Liczba rekordów: {len(frame):,}")
     print(f"Liczba kolumn: {frame.shape[1]}")
     print("\nTypy zmiennych:\n", frame.dtypes.to_string())
-    print("\nStatystyki opisowe:\n", frame.describe(include="all").transpose().to_string())
+    frame.dtypes.astype(str).rename("typ").to_csv(report_dir / "typy_zmiennych.csv", index_label="zmienna")
+    descriptive = frame.describe(include="all").transpose()
+    descriptive.to_csv(report_dir / "statystyki_opisowe.csv", index_label="zmienna")
+    print("\nStatystyki opisowe:\n", descriptive.to_string())
     missing = pd.DataFrame({"liczba_brakow": frame.isna().sum(), "procent_brakow": (frame.isna().mean() * 100).round(3)}).sort_values("liczba_brakow", ascending=False)
     missing.to_csv(report_dir / "braki_danych.csv", index_label="zmienna")
     print("\nBraki danych:\n", missing.to_string())
@@ -92,26 +97,46 @@ def analyze(frame: pd.DataFrame, report_dir: Path) -> None:
     summaries = save_figures(frame, report_dir / "figures")
     hotel, lead = summaries["hotel"], summaries["lead_time"]
     high, low = lead["odsetek_anulowan"].idxmax(), lead["odsetek_anulowan"].idxmin()
-    hotel_text = "; ".join(f"{name}: {row['odsetek_anulowan']:.1f}% (n={int(row['liczba_rezerwacji']):,})" for name, row in hotel.iterrows())
-    report = f"""# Podstawowa analiza eksploracyjna
+    hotel_rows = "\n".join(
+        f"| {name} | {int(row['liczba_rezerwacji']):,} | {int(row['anulowane']):,} | {row['odsetek_anulowan']:.2f}% |"
+        for name, row in hotel.iterrows()
+    )
+    lead_rows = "\n".join(
+        f"| {name} dni | {int(row['liczba_rezerwacji']):,} | {int(row['anulowane']):,} | {row['odsetek_anulowan']:.2f}% |"
+        for name, row in lead.iterrows()
+    )
+    report = f"""# EDA — co widać w danych
 
-## Zakres i dane
-- Wiersze: **{len(frame):,}**; kolumny: **{frame.shape[1]}**.
-- Dokładne duplikaty: **{duplicate_count:,}**. Nie usunięto ich: brak unikatowego identyfikatora rezerwacji nie pozwala rozstrzygnąć, czy są błędami, czy odrębnymi rezerwacjami o tych samych cechach.
-- Braki danych zapisano w pliku braki_danych.csv; braków nie imputowano w analizie opisowej.
-- reservation_status i reservation_status_date nie są używane w analizie predykcyjnej ze względu na wyciek informacji.
+Wczytany plik ma **{len(frame):,} rezerwacji i {frame.shape[1]} kolumn**.
 
-## Zmienna docelowa
-- Nieanulowane: **{int(target.iloc[0]):,}** ({target.iloc[0] / len(frame) * 100:.2f}%).
-- Anulowane: **{int(target.iloc[1]):,}** ({target.iloc[1] / len(frame) * 100:.2f}%).
+## Anulowania
 
-## Zaobserwowane zależności
-- Anulowania według rodzaju hotelu: {hotel_text}.
-- Najwyższy odsetek anulowań wystąpił dla lead time {high} dni ({lead.loc[high, 'odsetek_anulowan']:.1f}%, n={int(lead.loc[high, 'liczba_rezerwacji']):,}); najniższy dla {low} dni ({lead.loc[low, 'odsetek_anulowan']:.1f}%, n={int(lead.loc[low, 'liczba_rezerwacji']):,}).
-- Są to zależności opisowe, nie dowód przyczynowości. Przy interpretacji należy uwzględnić liczebności grup.
+- Anulowano **{int(target.iloc[1]):,} rezerwacji ({target.iloc[1] / len(frame) * 100:.2f}%)**. Pozostałe **{int(target.iloc[0]):,} ({target.iloc[0] / len(frame) * 100:.2f}%)** nie zostały anulowane.
+
+| Hotel | Rezerwacje | Anulowane | Udział anulowań |
+|---|---:|---:|---:|
+{hotel_rows}
+
+W tym zbiorze City Hotel ma wyższy udział anulowań. To zależność w danych, nie dowód, że sam rodzaj hotelu powoduje anulowanie.
+
+## Lead time
+
+Wraz z dłuższym czasem między rezerwacją a przyjazdem rośnie udział anulowań:
+
+| Lead time | Rezerwacje | Anulowane | Udział anulowań |
+|---|---:|---:|---:|
+{lead_rows}
+
+W największym przedziale rezerwacji jest mniej, więc jego wynik warto oceniać razem z liczebnością.
+
+## Braki i duplikaty
+
+- Dokładnie powielone wiersze: **{duplicate_count:,}**. Zostawiliśmy je, bo bez identyfikatora rezerwacji nie da się stwierdzić, czy są błędem, czy odrębną rezerwacją.
+- Braki są w pliku braki_danych.csv. Nie wypełnialiśmy ich na oko; imputację do modelu trzeba dopasować na danych treningowych.
+- Zbiór modelowy pomija reservation_status i reservation_status_date, bo te kolumny zdradzają końcowy status rezerwacji.
 
 ## Pliki
-Wykresy PNG znajdują się w katalogu figures; tabele w plikach CSV w katalogu raportu.
+Wykresy PNG są w katalogu figures. Typy zmiennych, statystyki opisowe, braki i rozkład celu są zapisane w osobnych plikach CSV.
 """
     (report_dir / "eda_wnioski.md").write_text(report, encoding="utf-8")
     print(f"\nZapisano tabele, wykresy i wnioski w: {report_dir}")
