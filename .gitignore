@@ -218,3 +218,15 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Wyniki lokalne etapu połówkowego
+/models/
+/reports/
+
+
+# Przetworzone dane
+/data/processed/*
+!/data/processed/summary.json
+
+# Archiwa
+*.zip
